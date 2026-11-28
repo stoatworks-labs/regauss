@@ -45,6 +45,11 @@ public:
 	/// the millisecond bug through in the first place.
 	void SetClockScaleForTest( double scale );
 
+	/// Preset test hooks for `rgtest --hosts`: the ParamIDs a preset drives,
+	/// in presets::Param order, and the id of the Preset choice itself.
+	static const unsigned int* PresetParamIDsForTest( int& count );
+	static unsigned int PresetIDForTest();
+
 	Regauss();
 
 	//CFFGLPlugin
@@ -154,6 +159,16 @@ private:
 
 	void applyPreset( int presetIndex );
 
+	/// What a preset sets `id` to, or -1 when the preset does not cover it.
+	float presetValue( int presetIndex, unsigned int id ) const;
+
+	/// True when the host is handing back a value it already holds -- either
+	/// the active preset's own value echoed back, or the value it sent before
+	/// the preset, still being pushed because it ignores value events. Neither
+	/// is the operator moving a slider (vertigo issue #2).
+	bool hostIsRestatingItself( unsigned int index, float value );
+	void seedHostSaid();
+
 	/// Read the host's spectrum and fold it down to one number.
 	///
 	/// **This is the speaker's own field.** The plugin's default layout is an
@@ -242,6 +257,12 @@ private:
 	/// button opens a browser and returns -- so without this GetFloatParameter
 	/// hands the host whatever was on the stack for them.
 	float params[ PT_COUNT ] = {};
+
+	/// The last value the HOST sent for each control, which is not always what
+	/// params[] holds: applyPreset writes params[] and the host has not said
+	/// anything. Seeded from params[] on the first parameter call.
+	float hostSaid[ PT_COUNT ] = {};
+	bool hostSaidSeeded = false;
 
 	/// GetTextParameter hands the host a bare pointer, so the string has to
 	/// outlive the call.

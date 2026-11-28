@@ -32,6 +32,7 @@
 #include "Controls.h"
 #include "Field.h"
 #include "Masks.h"
+#include "Presets.h"
 #include "Shaders.h"
 
 #include <OpenGL/OpenGL.h>
@@ -519,6 +520,98 @@ int checkCoil()
 // the two properties the whole model rests on: identity at rest, and a clean
 // rotation at one whole phosphor.
 //===========================================================================
+//---------------------------------------------------------------------------
+// --hosts
+//---------------------------------------------------------------------------
+/// Presets survive every host behaviour.
+///
+/// What the host does with the values a preset writes is not the plugin's to
+/// decide. Three behaviours matter: a host that reads the value events and
+/// pushes our own numbers back ("honours"), one that ignores them and carries
+/// on pushing what it still believes ("ignores"), and one that honours them
+/// but hands back a rounded copy ("quantises"). Before this check (re)gauss
+/// recognised only the first, so a host restating what it believed read as an
+/// operator edit and the dropdown fell straight back to Custom -- vertigo
+/// issue #2, reported from Resolume on Windows.
+int checkHosts()
+{
+	std::printf( "  preset                    honours   ignores   quantises\n" );
+
+	int count               = 0;
+	const unsigned int* ids = Regauss::PresetParamIDsForTest( count );
+	const unsigned int presetID = Regauss::PresetIDForTest();
+
+	enum Behaviour
+	{
+		Honours,
+		Ignores,
+		Quantises,
+		BehaviourCount
+	};
+
+	int failures = 0;
+	for( int i = 1; i <= regauss::presets::kCount; ++i )
+	{
+		bool result[ BehaviourCount ] = {};
+
+		for( int b = 0; b < BehaviourCount; ++b )
+		{
+			Regauss plugin;
+
+			// What the host believes before the preset is chosen.
+			std::vector< float > believed( static_cast< size_t >( count ) );
+			for( int j = 0; j < count; ++j )
+				believed[ j ] = plugin.GetFloatParameter( ids[ j ] );
+
+			plugin.SetFloatParameter( presetID, static_cast< float >( i ) );
+
+			// Twice: a host that pushes every frame pushes more than once.
+			for( int pass = 0; pass < 2; ++pass )
+			{
+				for( int j = 0; j < count; ++j )
+				{
+					float push = 0.0f;
+					switch( b )
+					{
+						case Honours: push = plugin.GetFloatParameter( ids[ j ] ); break;
+						case Ignores: push = believed[ j ]; break;
+						default: push = std::round( plugin.GetFloatParameter( ids[ j ] ) * 1000.0f ) / 1000.0f; break;
+					}
+					plugin.SetFloatParameter( ids[ j ], push );
+				}
+			}
+
+			bool ok = std::lround( plugin.GetFloatParameter( presetID ) ) == i;
+			for( int j = 0; j < count && ok; ++j )
+				if( std::fabs( plugin.GetFloatParameter( ids[ j ] ) - regauss::presets::kPresets[ i - 1 ].v[ j ] ) > 1.5e-3f )
+					ok = false;
+			result[ b ] = ok;
+			if( !ok )
+				++failures;
+		}
+
+		std::printf( "  %-24s %8s %9s %11s\n", regauss::presets::kPresets[ i - 1 ].name,
+		             result[ Honours ] ? "ok" : "FAIL",
+		             result[ Ignores ] ? "ok" : "FAIL",
+		             result[ Quantises ] ? "ok" : "FAIL" );
+	}
+
+	// And the other side of it: a real move still drops the preset.
+	{
+		Regauss plugin;
+		plugin.SetFloatParameter( presetID, 1.0f );
+		const float was = plugin.GetFloatParameter( ids[ 2 ] );
+		plugin.SetFloatParameter( ids[ 2 ], was > 0.5f ? was - 0.25f : was + 0.25f );
+		const bool dropped = std::lround( plugin.GetFloatParameter( presetID ) ) == 0;
+		std::printf( "  an operator's move drops to Custom: %s\n", dropped ? "ok" : "FAIL" );
+		if( !dropped )
+			++failures;
+	}
+
+	std::printf( "\n  %s\n", failures == 0 ? "PASS" : "FAIL" );
+	return failures == 0 ? 0 : 1;
+}
+
 int checkPurity()
 {
 	int failures = 0;
@@ -798,11 +891,14 @@ void usage()
 		"  --alpha           keep the alpha channel instead of compositing on black\n"
 		"  --flat V          render a uniform field at level V instead of the test card\n"
 		"  --measure         print the mean RGB of the middle of the picture\n"
+		"  --repeat N        render every frame N times at the same instant, as Resolume\n"
+		"                    does with the preview monitor open: must change nothing\n"
 		"  --list            print every parameter and its default, then exit\n"
 		"\n"
 		"  --field           GLSL fieldAt() against Field.cpp (needs a GPU)\n"
 		"  --coil            the degauss envelope and the magnetise/clear/recover loop\n"
 		"  --purity          the landing-error to colour mapping\n"
+		"  --hosts           presets survive every host behaviour\n"
 		"\n"
 		"  --pipe            read raw RGBA frames from stdin, write them to stdout:\n"
 		"                      ffmpeg -i in.mov -f rawvideo -pix_fmt rgba - \\\n"
@@ -818,6 +914,7 @@ int main( int argc, char** argv )
 	int width = 1280;
 	int height = 720;
 	int frames = 8;
+	int repeats = 1;
 	bool keepAlpha = false;
 	bool listOnly = false;
 	bool measure = false;
@@ -840,6 +937,8 @@ int main( int argc, char** argv )
 			return checkCoil();
 		else if( arg == "--purity" )
 			return checkPurity();
+		else if( arg == "--hosts" )
+			return checkHosts();
 		else if( arg == "--out" )
 			outputPath = next();
 		else if( arg == "--width" )
@@ -848,6 +947,8 @@ int main( int argc, char** argv )
 			height = std::atoi( next().c_str() );
 		else if( arg == "--frames" )
 			frames = std::atoi( next().c_str() );
+		else if( arg == "--repeat" )
+			repeats = std::atoi( next().c_str() );
 		else if( arg == "--fps" )
 			fps = std::strtod( next().c_str(), nullptr );
 		else if( arg == "--degauss" )
@@ -891,7 +992,7 @@ int main( int argc, char** argv )
 		}
 	}
 
-	if( width <= 0 || height <= 0 || frames <= 0 || fps <= 0.0 )
+	if( width <= 0 || height <= 0 || frames <= 0 || fps <= 0.0 || repeats <= 0 )
 	{
 		std::fprintf( stderr, "rgtest: width, height, frames and fps must all be positive\n" );
 		return 2;
@@ -1120,14 +1221,19 @@ int main( int argc, char** argv )
 		plugin.SetClockScaleForTest( 1.0 );//seconds, said out loud rather than inferred
 		plugin.SetTime( seconds );
 
-		glBindFramebuffer( GL_FRAMEBUFFER, outputFBO );
-		glViewport( 0, 0, width, height );
-		glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
-		glClear( GL_COLOR_BUFFER_BIT );
-		if( plugin.ProcessOpenGL( &process ) != FF_SUCCESS )
+		//Resolume renders one frame to the preview, the output and a thumbnail,
+		//all at the same instant. --repeat does the same here.
+		for( int pass = 0; pass < repeats; ++pass )
 		{
-			std::fprintf( stderr, "rgtest: ProcessOpenGL failed on frame %d\n", frame );
-			return 1;
+			glBindFramebuffer( GL_FRAMEBUFFER, outputFBO );
+			glViewport( 0, 0, width, height );
+			glClearColor( 0.0f, 0.0f, 0.0f, 0.0f );
+			glClear( GL_COLOR_BUFFER_BIT );
+			if( plugin.ProcessOpenGL( &process ) != FF_SUCCESS )
+			{
+				std::fprintf( stderr, "rgtest: ProcessOpenGL failed on frame %d\n", frame );
+				return 1;
+			}
 		}
 	}
 

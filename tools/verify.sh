@@ -164,6 +164,25 @@ check "$BUILD/rgtest" --coil
 step "no dead controls"
 check python3 tools/sweep.py
 
+step "presets survive every host behaviour"
+check "$BUILD/rgtest" --hosts
+
+# Resolume renders one frame several times at the same instant -- the preview,
+# the output, a thumbnail. The phosphor trail and the audio release are the
+# state that could tell: rendered once or three times per frame, the picture
+# after a degauss with a long trail must be the same.
+repeat_render() {
+	local once thrice
+	once=$("$BUILD/rgtest" --frames 40 --degauss 0.2 --set Persistence=0.9 --set Wander=0.8 \
+		--measure --repeat 1 --out "${TMPDIR:-/tmp}/rg-repeat1.png" | grep '^mean')
+	thrice=$("$BUILD/rgtest" --frames 40 --degauss 0.2 --set Persistence=0.9 --set Wander=0.8 \
+		--measure --repeat 3 --out "${TMPDIR:-/tmp}/rg-repeat3.png" | grep '^mean')
+	printf '   once:   %s\n   thrice: %s\n' "$once" "$thrice"
+	[ -n "$once" ] && [ "$once" = "$thrice" ]
+}
+step "a repeat render changes nothing"
+check repeat_render
+
 # ---------------------------------------------------------------------------
 # The browser demo's shaders.
 #
@@ -226,6 +245,23 @@ print(f'{m:.4f} {off:.2f} {\"ok\" if off < 2.0 else \"OFF\"}')
 			failures=$((failures + 1))
 		fi
 	done
+fi
+
+# ---------------------------------------------------------------------------
+# Resolume's own preset menu.
+#
+# presets/arena.json is generated from source/Presets.h, and the XML CMake
+# compiles in is built from it by stoatworks-backend/resolume-presets. Both
+# must be current. The kit lives outside this repo, so a machine without the
+# backend checkout skips that half.
+# ---------------------------------------------------------------------------
+step "Arena presets"
+check python3 tools/arena_presets_table.py --check
+KIT="${ARENA_PRESETS_KIT:-$HOME/Projects/infrastructure/stoatworks-backend/resolume-presets/arena_presets.py}"
+if [ -f "$KIT" ]; then
+	check python3 "$KIT" build . --check
+else
+	printf '   \033[33mskip\033[0m  the XML: no preset kit at %s (set ARENA_PRESETS_KIT)\n' "$KIT"
 fi
 
 # ---------------------------------------------------------------------------

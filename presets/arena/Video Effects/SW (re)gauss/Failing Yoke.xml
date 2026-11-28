@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Preset name="Failing Yoke" uniqueId="RG01" className="SW (re)gauss">
+  <versionInfo name="Resolume Arena" majorVersion="7" minorVersion="29" microVersion="0" revision="33052"/>
+  <RenderPass name="SW (re)gauss" type="DryWetEffect" uniqueTypeId="RG01" uniqueId="7343133759909" baseType="DryWetEffect">
+    <Params name="Params">
+    </Params>
+    <RenderPass name="SW (re)gauss" type="FFGLEffect" uniqueTypeId="RG01" uniqueId="8881838670070" baseType="Effect" dwType="Effect">
+      <Params name="Params">
+        <ParamChoice name="Render" T="FLOAT" default="0" value="0" storeChoices="0"/>
+        <ParamChoice name="Layout" T="FLOAT" default="0" value="2" storeChoices="0"/>
+        <ParamRange name="Magnetisation" T="DOUBLE" default="0.699999988079071" value="0.85">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Wander" T="DOUBLE" default="0" value="0.35">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Interference" T="DOUBLE" default="0" value="0.3">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Frequency" T="DOUBLE" default="0.36399999260902405" value="0.41">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Deflection" T="DOUBLE" default="0.25" value="0.55">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Purity" T="DOUBLE" default="0.699999988079071" value="0.7">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Convergence" T="DOUBLE" default="0.30000001192092896" value="0.65">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Overscan" T="DOUBLE" default="0.25" value="0.45">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Auto" T="FLOAT" default="0" value="1" storeChoices="0"/>
+        <ParamRange name="Interval" T="DOUBLE" default="0.5799999833106995" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Duration" T="DOUBLE" default="0.6200000047683716" value="0.7">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Intensity" T="DOUBLE" default="0.699999988079071" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Coil Sag" T="DOUBLE" default="0.6000000238418579" value="1">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Recovery" T="DOUBLE" default="0.6499999761581421" value="0.25">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Mask Pattern" T="FLOAT" default="1" value="1" storeChoices="0"/>
+        <ParamRange name="Mask Pitch" T="DOUBLE" default="0.30000001192092896" value="0.38">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Mask Strength" T="DOUBLE" default="0.6000000238418579" value="0.65">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Scanlines" T="DOUBLE" default="0.5" value="0.55">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Line Count" T="DOUBLE" default="0.42899999022483826" value="0.38">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Beam Bloom" T="DOUBLE" default="0.5" value="0.8">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Persistence" T="DOUBLE" default="0.15000000596046448" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Halation" T="DOUBLE" default="0.25" value="0.55">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Brightness" T="DOUBLE" default="0.5" value="0.45">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Contrast" T="DOUBLE" default="0.5" value="0.45">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Curvature" T="DOUBLE" default="0.2800000011920929" value="0.38">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Corner Radius" T="DOUBLE" default="0.1599999964237213" value="0.2">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamRange name="Vignette" T="DOUBLE" default="0.3499999940395355" value="0.5">
+          <PhaseSourceStatic name="PhaseSourceStatic"/>
+        </ParamRange>
+        <ParamChoice name="Preset" T="FLOAT" default="0" value="7" storeChoices="0"/>
+      </Params>
+      <FFGLPlugin name="FFGLPlugin" uniqueId="RG01"/>
+    </RenderPass>
+  </RenderPass>
+</Preset>

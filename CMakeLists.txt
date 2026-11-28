@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Regauss
-    VERSION 0.1.7
+    VERSION 0.1.8
     LANGUAGES CXX
 )
 
@@ -85,12 +85,20 @@ add_library(regauss_core OBJECT
     source/Presets.h
     source/Regauss.h
     source/Regauss.cpp
+    source/ArenaPresets.h
+    source/ArenaPresets.cpp
 )
 
 target_include_directories(regauss_core PUBLIC source)
 target_link_libraries(regauss_core PUBLIC ffgl::sdk)
 target_compile_definitions(regauss_core PUBLIC REGAUSS_VERSION="${PROJECT_VERSION}")
 set_target_properties(regauss_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+# Arena-native presets (presets/arena/**.xml, built by arena_presets.py),
+# written into Resolume's preset folder on first load under a ledger keyed by
+# RG01. See source/ArenaPresets.h. Anywhere but Resolume it writes nothing.
+include(cmake/ArenaPresets.cmake)
+arena_presets_embed(regauss_core "${CMAKE_CURRENT_SOURCE_DIR}/presets/arena" RG01)
 
 # On Windows/Linux the SDK headers we include pull in <GL/glew.h>. The SDK links
 # GLEW privately, so consumers need it too for the include path (and for the

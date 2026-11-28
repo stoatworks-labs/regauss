@@ -4,6 +4,7 @@
 //this one out (SDK b1afaf9), so it has to be reached for by hand.
 #include <ffglex/FFGLScopedFBOBinding.h>
 
+#include "ArenaPresets.h"
 #include "Diag.h"
 #include "Masks.h"
 #include "Shaders.h"
@@ -258,6 +259,12 @@ Regauss::Regauss() :
 	FFGLLog::LogToHost( "Created (re)gauss effect" );
 
 	diag::init();
+
+	// Resolume's own preset menu. Here and not in InitGL: the SDK builds a
+	// prototype instance when the plugin loads, before Arena lists its presets,
+	// so they are there on the first launch. Writes nothing outside Arena or
+	// Avenue.
+	stoatworks::arena_presets::installBundled( &diag::info );
 }
 
 //---------------------------------------------------------------------------
@@ -380,17 +387,22 @@ void Regauss::updateAudio( double now )
 	//everything else runs on -- so the milliseconds-or-seconds question is
 	//already settled by the time it gets here. A clock that has not moved
 	//snaps rather than filtering, which is what the first frame needs.
-	const double dt = ( audioClock >= 0.0 && now > audioClock ) ? now - audioClock : 0.0;
-	audioClock      = now;
+	const bool first = audioClock < 0.0;
+	const double dt  = ( !first && now > audioClock ) ? now - audioClock : 0.0;
+	audioClock       = now;
 
 	const float releaseSeconds = controls::AudioRelease( params[ PT_AUDIO_RELEASE ] );
 
 	//Fast up, slow down. A field that arrives a frame late reads as broken;
 	//one that takes a moment to die away reads as a room with a speaker in it.
 	//Symmetric smoothing trades the transient for lag, which is worse.
-	const float release = dt > 0.0
-	                          ? 1.0f - std::exp( static_cast< float >( -dt / releaseSeconds ) )
-	                          : 1.0f;
+	//
+	//The first frame snaps. A clock that has NOT moved holds: Resolume renders
+	//the same frame more than once -- preview, output, thumbnail -- and a
+	//second render at the same instant used to snap every bin straight down
+	//to the raw value, so the release only worked with the preview closed.
+	const float release = first ? 1.0f
+	                            : 1.0f - std::exp( static_cast< float >( -dt / releaseSeconds ) );
 
 	const size_t bins = std::min< size_t >( info->elements.size(), kAudioBins );
 	for( size_t i = 0; i < bins; ++i )
@@ -562,6 +574,15 @@ FFResult Regauss::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 	if( manualTrigger == -2.0 )
 		manualTrigger = now;
 
+	//How far the phosphor decays this frame, in 60 fps frames. Zero when the
+	//clock has not moved: Resolume renders the same frame to the preview, the
+	//output and a thumbnail, and a decay per CALL shortened every trail for as
+	//long as the preview monitor was open. Measured in time, Persistence also
+	//means the same trail at 30, 50 or 60 fps, where it used to mean twice as
+	//long a trail in seconds at 30 as at 60.
+	const double phosphorFrames =
+	    lastNow < 0.0 ? 1.0 : ( now > lastNow ? std::min( ( now - lastNow ) * 60.0, 30.0 ) : 0.0 );
+
 	lastNow = now;
 
 	//Before lastTrigger() below, because a transient in the audio can fire the
@@ -701,13 +722,17 @@ FFResult Regauss::ProcessOpenGL( ProcessOpenGLStruct* pGL )
 		glBindTexture( GL_TEXTURE_2D, phosphorBuffer[ history ].GetTextureInfo().Handle );
 		glActiveTexture( GL_TEXTURE0 );
 
-		const float decay = params[ PT_PERSISTENCE ] * 0.93f;
+		//Per 60 fps frame, raised to however many of those this frame is. At
+		//zero elapsed time that is exactly 1, and max( current, history ) then
+		//gives back the frame already drawn: a repeat render repeats.
+		const double decay = static_cast< double >( params[ PT_PERSISTENCE ] ) * 0.93;
+		auto perFrame      = [ & ]( double d ) { return static_cast< float >( std::pow( d, phosphorFrames ) ); };
 		phosphorShader.Set( "CurrentTexture", 0 );
 		phosphorShader.Set( "HistoryTexture", 1 );
 		//Blue goes out first and green hangs on longest, so a white highlight
 		//dragged across the screen leaves a faintly green wake -- the detail
 		//that makes the trail read as a tube rather than as a feedback buffer.
-		phosphorShader.Set( "Decay", decay * 0.97f, decay, decay * 0.90f );
+		phosphorShader.Set( "Decay", perFrame( decay * 0.97 ), perFrame( decay ), perFrame( decay * 0.90 ) );
 		quad.Draw();
 
 		screenTexture = phosphorBuffer[ target ].GetTextureInfo().Handle;
@@ -850,6 +875,8 @@ FFResult Regauss::SetFloatParameter( unsigned int index, float value )
 	if( index >= PT_ABOUT_FIRST )
 		return stoatworks::about::handleParam( index - PT_ABOUT_FIRST, value ) ? FF_SUCCESS : FF_FAIL;
 
+	seedHostSaid();
+
 	if( index == PT_DEGAUSS )
 	{
 		// Rising edge only. An event parameter goes to 1 and back to 0 as the
@@ -875,10 +902,19 @@ FFResult Regauss::SetFloatParameter( unsigned int index, float value )
 		return FF_SUCCESS;
 	}
 
+	// The host may be restating a value it still believes in rather than the
+	// operator moving anything. Letting that through would overwrite the
+	// preset's value in params[] AND read as an edit, dropping the dropdown
+	// straight back to Custom -- which is what made vertigo's presets look like
+	// they could not be selected at all on Windows (vertigo issue #2). Same
+	// guard as tilter, vertigo and gaffer.
+	if( hostIsRestatingItself( index, value ) )
+		return FF_SUCCESS;
+
 	// A slider moved while a preset is active means the operator has taken
-	// over: the dropdown falls back to Custom. The equality guard matters --
-	// hosts that honour the value events echo the preset's own values straight
-	// back through here, and that echo must not un-set the preset.
+	// over: the dropdown falls back to Custom. The tolerance here is tighter
+	// than the restatement allowance: a restatement never reaches this point,
+	// so anything that does is a real move.
 	const float previous = params[ index ];
 	params[ index ]      = value;
 
@@ -908,6 +944,74 @@ FFResult Regauss::SetTextParameter( unsigned int index, const char* /*value*/ )
 		return FF_SUCCESS;
 
 	return FF_FAIL;
+}
+
+const unsigned int* Regauss::PresetParamIDsForTest( int& count )
+{
+	count = presets::kParamCount;
+	return kPresetParamIDs;
+}
+
+unsigned int Regauss::PresetIDForTest()
+{
+	return PT_PRESET;
+}
+
+void Regauss::seedHostSaid()
+{
+	// Seeded on first parameter traffic rather than in the constructor, and
+	// before applyPreset can ever run: seeded afterwards it would record the
+	// preset's own values as the host's opening position, and the host's next
+	// restatement of its real values would look like an edit.
+	if( hostSaidSeeded )
+		return;
+
+	for( unsigned int i = 0; i < PT_COUNT; ++i )
+		hostSaid[ i ] = params[ i ];
+
+	hostSaidSeeded = true;
+}
+
+float Regauss::presetValue( int presetIndex, unsigned int id ) const
+{
+	if( presetIndex < 1 || presetIndex > presets::kCount )
+		return -1.0f;
+
+	const presets::Preset& preset = presets::kPresets[ presetIndex - 1 ];
+	for( int i = 0; i < presets::kParamCount; ++i )
+		if( kPresetParamIDs[ i ] == id )
+			return preset.v[ i ];
+
+	return -1.0f;
+}
+
+bool Regauss::hostIsRestatingItself( unsigned int index, float value )
+{
+	const float lastFromHost = hostSaid[ index ];
+	hostSaid[ index ]        = value;
+
+	const float fromPreset =
+		presetValue( static_cast< int >( std::lround( params[ PT_PRESET ] ) ), index );
+	if( fromPreset < 0.0f )
+		return false;
+
+	// A quantisation allowance rather than a float epsilon: a host that keeps
+	// its parameters shorter than a float, or round-trips them through a UI,
+	// hands back a number NEAR ours rather than ours.
+	constexpr float kSame = 1e-3f;
+
+	// The host agreeing with the preset. Nothing to write: a rounded copy in
+	// params[] would read as an edit to the tighter test after this.
+	if( std::fabs( value - fromPreset ) <= kSame )
+		return true;
+
+	// Neither the preset nor what the host said last: the operator took over.
+	if( std::fabs( value - lastFromHost ) > kSame )
+		return false;
+
+	// Not logged: a host that pushes every parameter every frame would put a
+	// line here every frame. The fallback to Custom is the event worth a line.
+	return true;
 }
 
 void Regauss::applyPreset( int presetIndex )

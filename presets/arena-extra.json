@@ -1,0 +1,67 @@
+{
+  "both": [
+    {
+      "name": "Earth's Field",
+      "params": {
+        "Layout": "Earth's Field",
+        "Magnetisation": 0.35,
+        "Purity": 0.5,
+        "Convergence": 0.25,
+        "Overscan": 0.2,
+        "Mask Pattern": "Slot Mask",
+        "Mask Strength": 0.55,
+        "Beam Bloom": 0.45,
+        "Persistence": 0.12,
+        "Halation": 0.22,
+        "Curvature": 0.25,
+        "Corner Radius": 0.15,
+        "Vignette": 0.3
+      }
+    },
+    {
+      "name": "Broadcast Monitor",
+      "params": {
+        "Magnetisation": 0.2,
+        "Purity": 0.4,
+        "Convergence": 0.15,
+        "Mask Pattern": "RGB Stripe",
+        "Mask Pitch": 0.22,
+        "Mask Strength": 0.7,
+        "Scanlines": 0.65,
+        "Line Count": 0.5,
+        "Beam Bloom": 0.35,
+        "Persistence": 0.1,
+        "Halation": 0.15,
+        "Curvature": 0.05,
+        "Corner Radius": 0.08,
+        "Vignette": 0.15
+      }
+    },
+    {
+      "name": "Degauss on the Beat",
+      "params": {
+        "Magnetisation": 0.6,
+        "Auto": "Beat",
+        "Duration": 0.4,
+        "Intensity": 0.6,
+        "Coil Sag": 0.5,
+        "Recovery": 0.5,
+        "Beam Bloom": 0.55,
+        "Persistence": 0.3
+      }
+    },
+    {
+      "name": "Hum and Wander",
+      "params": {
+        "Layout": "Wandering",
+        "Magnetisation": 0.5,
+        "Wander": 0.45,
+        "Interference": 0.25,
+        "Deflection": 0.3,
+        "Purity": 0.6,
+        "Convergence": 0.4,
+        "Persistence": 0.25
+      }
+    }
+  ]
+}
