@@ -165,8 +165,35 @@ one, so the colour stain comes out the right size over whatever tube is undernea
 | **Geometry** | Curvature, Corner Radius, Perspective, Zoom, Vignette. |
 | **Audio** | Audio Drive, Band, Release, Trigger Coil, Threshold. FFGL only. |
 
+From v0.1.8 **Persistence** (the phosphor trail) and the audio **Release** follow the clock.
+Resolume renders the same frame again for the preview or a thumbnail, and each of those used to
+step them, so the trail got shorter while a panel was open. A repeat render now changes nothing.
+
 Eight factory presets ship with it, from *Speaker Beside It* through *Mains Hum* to *Degauss on
-the Bar*.
+the Bar*. From v0.1.8 the **Preset** control stays on the preset you picked: before, it could drop
+to *Custom* on its own when the host repeated a value it had already sent. Now only moving a
+control yourself does that.
+
+### Presets in Resolume's own menu
+
+From v0.1.8 Resolume's own preset menu, the dropdown at the top of the effect's panel, has twelve:
+the eight factory presets, which also set the Preset control so the two agree, plus four the
+control doesn't have. Arena lists *Trinitron, Magnetised* as *Trinitron Magnetised*, because it
+drops commas from preset file names; the Preset control keeps its comma.
+
+- *Earth's Field*: the faint, even cast the planet's own field leaves. The Earth's Field layout,
+  mild magnetisation, a slot mask.
+- *Broadcast Monitor*: a barely-magnetised, flat-faced RGB-stripe monitor with sharp scanlines.
+- *Degauss on the Beat*: an automatic degauss on every beat (**Auto** on Beat), shorter and
+  lighter than *Degauss on the Bar*.
+- *Hum and Wander*: a wandering field with mains interference.
+
+There's nothing to install. The first time Arena or Avenue loads (re)gauss, it writes them into
+`Documents/Resolume Arena/Presets/Video Effects/SW (re)gauss/` before Resolume reads that folder,
+so they're there on the first launch. They leave **Seed**, **Perspective X** and **Y**, **Zoom**,
+the whole **Audio** group and Arena's own Opacity alone. (re)gauss only replaces a preset it wrote
+and you haven't changed: edit one and yours stays, delete one and it stays gone. Delete the whole
+folder to get them all back. Set `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 ---
 

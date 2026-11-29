@@ -236,6 +236,11 @@ the stain the right size over somebody else's CRT.
   field pumps with the injected bass, the four bands read different levels, and
   the coil re-arms and fires once per kick rather than once per session.
 - The four mask gains are within 0.4% of the unmasked reference.
+- From 0.1.8: a preset survives the host restating a value it already sent and
+  still drops to Custom on a real move (`rgtest --hosts`); a frame rendered
+  three times leaves the same picture as one rendered once; and Resolume's
+  preset menu matches the Preset control (`tools/arena_presets_table.py
+  --check`, and the preset kit's `build . --check` on the compiled-in XML).
 - The bundle exports `plugMain` and carries `RG01`; the OFX bundle's plist names
   its real binary and ad-hoc signs.
 

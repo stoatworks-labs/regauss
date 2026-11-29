@@ -126,8 +126,32 @@ move the geometry visibly will still rotate the colours completely. It's the
 commonest real purity fault there is, and one control derived from the other
 couldn't reach it.
 
+From v0.1.8 **Persistence** (the phosphor trail) and the audio **Release**
+follow the clock. Resolume renders the same frame again for the preview or a
+thumbnail, and each of those used to step them, so the trail got shorter while a
+panel was open. A repeat render now changes nothing.
+
 Eight factory presets, from *Speaker Beside It* through *Mains Hum* to *Degauss
-on the Bar*.
+on the Bar*. From v0.1.8 the Preset control stays on the preset you picked:
+before, it could drop to Custom on its own when the host repeated a value it had
+already sent. Now only moving a control yourself does that.
+
+**Resolume's own preset menu** (the dropdown at the top of the effect's panel)
+has twelve from v0.1.8: the eight factory presets, which also set the Preset
+control so the two agree, plus four the control doesn't have. *Earth's Field* is
+the faint, even cast the planet's own field leaves; *Broadcast Monitor* is a
+barely-magnetised, flat-faced RGB-stripe monitor with sharp scanlines; *Degauss
+on the Beat* fires the coil itself on every beat, shorter and lighter than
+*Degauss on the Bar*; *Hum and Wander* is a wandering field with mains
+interference. Arena lists *Trinitron, Magnetised* as *Trinitron Magnetised*,
+because it drops commas from preset file names; the Preset control keeps its
+comma. There's nothing to install: the first time Arena or Avenue loads
+(re)gauss, it writes them into `Documents/Resolume Arena/Presets/Video
+Effects/SW (re)gauss/` before Resolume reads that folder. They leave Seed,
+Perspective X and Y, Zoom, the whole Audio group and Arena's Opacity alone.
+(re)gauss only replaces a preset it wrote and you haven't changed: edit one and
+yours stays, delete one and it stays gone. Delete the folder to get them all
+back, or set `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 <!-- downloads:start -->
 
@@ -212,6 +236,9 @@ Run `tools/verify.sh`. Here's what it shows:
   recover faster than the field. The whole loop runs: magnetisation 1.0 → 0.09 at
   0.77 s after the button → back to 1.0 over the Recovery time.
 - All 40 parameters change the picture.
+- Resolume's preset menu matches the Preset control:
+  `tools/arena_presets_table.py --check`, and the preset kit's `build . --check`
+  on the compiled-in XML.
 - Each mask gain is within 0.4% of the unmasked reference.
 - The audio path carries a synthetic spectrum end to end: the field pumps with
   the injected bass, the four bands read different levels from it, and the coil
