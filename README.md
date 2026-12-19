@@ -157,14 +157,14 @@ back, or set `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 ## Download
 
-**[v0.1.8](https://github.com/stoatworks-labs/regauss/releases/tag/v0.1.8)** — prebuilt for macOS, Windows and Linux. Pick your platform:
+**[v0.1.9](https://github.com/stoatworks-labs/regauss/releases/tag/v0.1.9)** — prebuilt for macOS, Windows and Linux. Pick your platform:
 
 <details>
 <summary><b>macOS</b> — Universal (Apple Silicon + Intel)</summary>
 
 | Build | Download | Size |
 | --- | --- | --- |
-| Universal (Apple Silicon + Intel) · .dmg disk image | [`regauss-0.1.8-macos-universal.dmg`](https://github.com/stoatworks-labs/regauss/releases/download/v0.1.8/regauss-0.1.8-macos-universal.dmg) | 277 KB |
+| Universal (Apple Silicon + Intel) · .dmg disk image | [`regauss-0.1.9-macos-universal.dmg`](https://github.com/stoatworks-labs/regauss/releases/download/v0.1.9/regauss-0.1.9-macos-universal.dmg) | 278 KB |
 | Universal (Apple Silicon + Intel) · .zip archive | [`regauss-macos-universal.zip`](https://github.com/stoatworks-labs/regauss/releases/latest/download/regauss-macos-universal.zip) | 232 KB |
 | Universal (Apple Silicon + Intel) · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`regauss-ofx-macos-universal.zip`](https://github.com/stoatworks-labs/regauss/releases/latest/download/regauss-ofx-macos-universal.zip) | 271 KB |
 
@@ -175,7 +175,7 @@ back, or set `STOATWORKS_ARENA_PRESETS=off` to stop it writing anything.
 
 | Build | Download | Size |
 | --- | --- | --- |
-| x64 · .exe installer | [`regauss-0.1.8-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/regauss/releases/download/v0.1.8/regauss-0.1.8-windows-x86_64-setup.exe) | 270 KB |
+| x64 · .exe installer | [`regauss-0.1.9-windows-x86_64-setup.exe`](https://github.com/stoatworks-labs/regauss/releases/download/v0.1.9/regauss-0.1.9-windows-x86_64-setup.exe) | 270 KB |
 | x64 · .zip archive | [`regauss-windows-x86_64.zip`](https://github.com/stoatworks-labs/regauss/releases/latest/download/regauss-windows-x86_64.zip) | 147 KB |
 | x64 · .zip archive (OpenFX — Resolve, Vegas, Nuke) | [`regauss-ofx-windows-x86_64.zip`](https://github.com/stoatworks-labs/regauss/releases/latest/download/regauss-ofx-windows-x86_64.zip) | 75 KB |
 
